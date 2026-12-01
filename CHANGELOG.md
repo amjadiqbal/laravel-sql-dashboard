@@ -3,6 +3,18 @@
 All notable changes to `laravel-sql-dashboard` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - 2026-12-02
+
+### Fixed
+- MySQL and MariaDB: the clean-up step that releases `GET_LOCK()` locks after each query no longer calls a
+  method on the `false` that `PDO::query()` can return. Behaviour is unchanged: the locks are still released
+  after every query, and a failed release still cannot stop the remaining clean-up steps. PHPStan 2.3
+  reported the call (`nullsafe.neverNull`), so the static analysis step of the local CI passes again.
+
+### Changed
+- README: opens with a short example query and a demo GIF of the dashboard running; new cover art, banners
+  and social preview made from the package running in a Laravel app (sources in `art/src`).
+
 ## [0.1.2] - 2026-10-24
 
 ### Security

@@ -124,6 +124,40 @@ Steps:
    `gh api graphql -f query='{repository(owner:"amjadiqbal",name:"<repo>"){usesCustomOpenGraphImage}}'` is true.
 7. Stop the server and delete the scratch app.
 
+## Rules learned in the pilot and the first rollout (accepted by the coordinator, 2026-12-02)
+
+1. **The lead example must draw a good result.** If the README's first example produces a weak picture (here:
+   orders and revenue on one axis drew a flat orders line), add a short, real example at the top of the README
+   that draws a clear one, and put exactly that on the cover.
+2. **Crops at 1:1.** Capture with the viewport set so the element is about 568 px wide (`VW=600`) at
+   deviceScaleFactor 2, and show it at 568 px. Shrinking a wide capture makes labels unreadable.
+3. **Short chips.** Three chips must end before x 600; prefer 1–3 words each.
+4. **Advisors need a real database with real problems.** Use native Homebrew servers (MySQL, PostgreSQL,
+   Redis) on a non-default port, data directory in the scratchpad, socket path under `/tmp` (MySQL refuses
+   socket paths over 103 characters), stopped by PID. Build the problems on purpose (a `foreignId` without
+   `->constrained()`, a duplicate index, a table without a primary key) and generate the traffic the checks
+   read (an N+1 loop, scans without an index), so every finding on the cover is one the package really found.
+5. **The demo follows the real happy path.** Fill required fields first (a browser "Name required" bubble
+   stopped the first take), click real controls, and show a change the viewer can see without reading: a
+   chart redrawing, a count going from 5 to 4, a card disappearing. Keep everything on one screen (a taller
+   viewport, e.g. 1000×760) rather than scrolling.
+6. **Keep the GIF under ~2.5 MB:** 800 px wide, 12 fps, a 96-colour palette.
+7. **Brown scan:** count only fills. Anti-aliased edges of solid yellow or amber text and 1–4 px borders on a
+   dark ground show up as a few hundred "brown-ish" pixels; that is solid text and lines, which the rule
+   allows. Map the pixels (write a mask image) before deciding; a block of them is a fill and must go.
+8. **Font:** Geist and Geist Mono for every cover, for now (coordinator, 2026-12-02).
+
+### The advisor variant (mysql-advisor, redis-advisor)
+
+- Code card: the two README commands (`composer require …`, `php artisan <pkg>:report`) titled `terminal`,
+  the command in the accent.
+- Result: the worst real finding cropped from the dashboard down to its first fix block (`clip` to the
+  `.fix` element's bottom + 9 px, so the next block's button doesn't show), and a second finding's header
+  (badge and title) in a 78 px frame.
+- Headline: the problem → the fix ("Slow query. / Exact fix.").
+- Demo: the dashboard with the finding → Copy on its fix → the fix applied to the demo database during the
+  recording → "Run checks again" → the finding is gone and the counts change.
+
 ## Per-package checklist
 
 - [ ] Promise headline (2–4 words) and one sentence
