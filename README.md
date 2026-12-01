@@ -1,11 +1,26 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="art/banner-dark.png">
-    <img alt="Laravel SQL Dashboard: saved read-only SQL queries, charts, dashboards and alerts for your team" src="art/banner-light.png" width="100%">
+    <img alt="Laravel SQL Dashboard. SQL in, charts out: a saved query with {status} and {since} variables, the line chart of revenue per day it draws, and a scheduled check that is failing because failed jobs is 3, above 0" src="art/banner-light.png" width="100%">
   </picture>
 </p>
 
 # Laravel SQL Dashboard: read-only SQL queries, charts and alerts for Laravel
+
+Write a `SELECT`, get a chart your team can rerun. Save it once with typed variables:
+
+```sql
+SELECT day, sum(total) AS revenue
+FROM orders
+WHERE status = {status} AND day >= {since}
+GROUP BY day
+```
+
+and everyone allowed in picks a status and a date and gets the revenue line, the table and a CSV.
+
+<p align="center">
+  <img alt="Demo: a new query is typed and run with Ctrl+Enter, drawing a pie chart of orders by status; then the saved Revenue per day query is rerun with since set to -60 days and its line chart redraws with 60 rows" src="art/demo.gif" width="100%">
+</p>
 
 A self-hosted SQL dashboard for your Laravel app, in the spirit of Rails' Blazer. Your team saves SQL queries
 with typed variables, sees the results as a table and a line, bar or pie chart, downloads them as CSV, puts
