@@ -147,6 +147,17 @@ Steps:
    allows. Map the pixels (write a mask image) before deciding; a block of them is a fill and must go.
 8. **Font:** Geist and Geist Mono for every cover, for now (coordinator, 2026-12-02).
 
+9. **On a busy machine, build the demo from screenshots, not a screen recording.** At load averages around 70,
+   Playwright's `recordVideo` dropped the frames that mattered (first-party-analytics, 2026-12-04). Take real
+   screenshots at each step (`page.screenshot`), plus 12–16 frames for any scroll, and assemble them with the ffmpeg
+   concat demuxer at fixed durations (see first-party-analytics `art/src/capture/demo.mjs` and `demo.sh`). The
+   demuxer plays the repeated last entry again, so list the final hold at half its length.
+10. **Keep every capture script in the repo** (`art/src/capture/`), not in a scratchpad: a session restart wiped
+    one mid-task. With fixed seeds the same dataset comes back exactly.
+11. **One result is enough** when the real result is tall (a payout ledger with its button). Don't shrink it to fit a
+    second frame. Sample figures get a small "DEMO DATA" tag above the frame (Geist Mono 12, muted), and the
+    README alt text says demo data too.
+
 ### The advisor variant (mysql-advisor, redis-advisor)
 
 - Code card: the two README commands (`composer require …`, `php artisan <pkg>:report`) titled `terminal`,
