@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="art/banner-dark.png">
-    <img alt="Laravel SQL Dashboard. SQL in, charts out: a saved query with {status} and {since} variables, the line chart of revenue per day it draws, and a scheduled check that is failing because failed jobs is 3, above 0" src="art/banner-light.png" width="100%">
-  </picture>
+  <img alt="Laravel SQL Dashboard, drawn as a chart recorder: the README's revenue query on a punched card feeds a graph-paper roll; one pen draws the real 31-day revenue line, a second pen draws failed jobs per day crossing the red alert line of a scheduled check, with the note: failed is 3, above 0, alert sent (demo shop data)" src="art/hero.png" width="100%">
 </p>
 
 # Laravel SQL Dashboard: read-only SQL queries, charts and alerts for Laravel

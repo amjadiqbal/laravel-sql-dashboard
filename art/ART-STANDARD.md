@@ -1,181 +1,184 @@
-# Package art standard: "show, don't decorate"
+# Package art standard, v2: "one idea per package, only the maker's mark repeats"
 
-Pilot: laravel-sql-dashboard, 2026-12-02. Model: the Lomkit Laravel Rest API cover (a promise, real code, and
-what that code produces). Replaces the old shared template (icon tile, title, subtitle, pills, fake UI bars).
+v2 adopted 2026-12-16 (Amjad approved; Laravel packages coordinator). It replaces v1 ("show, don't decorate",
+2026-12-02), whose covers were true inside but shared one frame: Geist on a navy dot grid, Tailwind `-400`
+accents, a two-tone headline, pill chips, a traffic-light code card, a fixed grid. At thumbnail size the four
+covers were the same picture, and the frame read as AI-made.
 
-The rule in one line: **every picture on the cover is real.** The code is copied from the README, and every
-result is cropped from a screenshot of the package running in a real Laravel app. Nothing is drawn to look
-like UI.
+The research behind v2, with sources, case studies and reference images:
+`Products/marketplaces/laravel/research/art-2026-12-16/ART-RESEARCH.md` (and `reference/`). The ledger of
+every cover made under v2: `research/art-2026-12-16/ART-LEDGER.csv`.
+
+## Principle
+
+**Every package gets its own idea. Only the facts and a small maker's mark repeat.**
+The art must be (1) true, (2) about this package and no other, (3) visibly chosen by a person.
+
+## What carries over from v1 (unchanged)
+
+- **Truth.** Every code line is copied from the README. Every number, chart line, UI pixel and output comes
+  from the package running in a scratch Laravel app on seeded demo data, never typed in by hand. Demo data is
+  labelled as demo data (on the art where figures could be mistaken for claims, and in the README alt text).
+- **The lead example must draw a good result.** If the README's first example draws a weak picture, add a
+  short real example to the README top and use exactly that.
+- **Capture scripts live in the repo** (`art/src/capture/`), never only in a scratchpad. Use fixed seeds so the
+  same dataset comes back.
+- **Advisors need a real database with real problems**: native Homebrew servers (MySQL, PostgreSQL, Redis) on a
+  non-default port, data directory in the scratchpad, socket path under `/tmp`, stopped by PID; problems built
+  on purpose and traffic generated so every finding shown is one the package really found.
+- **Demo GIF**: ≤ 10 s, 800 px wide, ≤ 2.5 MB. It follows the real happy path (required fields filled, real
+  controls clicked) and shows a change you can see without reading. On a busy machine build it from
+  Playwright screenshots assembled with the ffmpeg concat demuxer, not a screen recording (list the final
+  hold at half its length; the demuxer plays the repeated last entry again).
+- **Crops at 1:1** when a real UI crop is used: capture at a viewport where the element has its final width,
+  deviceScaleFactor 2.
+- **Brown scan** on every PNG and a sample of GIF frames: count pixels with hue 0–45°, saturation > .3,
+  value .15–.7. Count only fills: anti-aliased edges of solid warm text and thin lines are allowed; map the
+  pixels with a mask image before deciding. No translucent warm fill anywhere.
+- **Social preview**: 1280×640, under 1 MB, uploaded in GitHub Settings → Social preview via Claude in Chrome,
+  then `gh api graphql -f query='{repository(owner:"amjadiqbal",name:"<repo>"){usesCustomOpenGraphImage}}'`
+  must return true and the served image must be byte-identical to the file.
+- **Check before going live**: send the rendered files to the coordinator; Amjad sees the cover first.
+- **Clean up**: stop scratch servers and databases by PID, remove launch entries, delete scratch apps.
+
+## The process, per package (in this order)
+
+1. **Write the one-sentence job** of the package in plain words.
+2. **Pick a concept from the job, not from a style.** Write down 5 metaphors; keep the one that is (a) drawable
+   with simple shapes, (b) specific to this job, (c) carries a small joke or human detail. Concept families
+   (record the one used in the ledger):
+   - **Object**: the job as an everyday object (a receipt, a chart recorder, a luggage tag, a fuse box).
+   - **Marked-up document**: real output printed on paper and annotated by hand (rough.js marks, margin notes).
+   - **Hand-drawn diagram**: what it does as a rough.js/Excalidraw sketch with real names in it.
+   - **Data as typography**: the real numbers set huge, poster style.
+   - **Proof chart**: a chart of real measurements, styled as the concept, not as a dashboard widget.
+   - **Terminal**: a VHS recording or a terminal-built header.
+   - **Pixel/ASCII**: a pixel- or character-built mark or texture.
+   - **Wordmark only**: a drawn or modified wordmark when no good image exists.
+   - **Commissioned illustration/mascot**: flagships only (see the research).
+3. **Choose type, palette and layout from the vetted lists below**, different from the last three ledger rows
+   on at least three of five axes: concept family, layout, display typeface, palette, medium.
+4. **Draft at thumbnail first** (400×200). If the idea doesn't read there, change the idea, not the polish.
+5. **Build with code** (below), then add **one human touch** a generator would not choose: a tilted sheet, a
+   hand-written note, a torn edge, an off-grid element, a joke in the small print, a misregistration.
+6. **Review** with the checklist, write `art/src/CONCEPT.md`, add the ledger row, send for Amjad's look, ship.
 
 ## Deliverables (all in `art/`)
 
-| File | Size | What |
+| File | Size | Notes |
 |---|---|---|
-| `social-preview.png` | 1280×640, 1× | Dark cover. Uploaded as the GitHub social preview (Settings → General → Social preview); keep it under 1 MB |
-| `banner-dark.png` | 2560×1280 (1280×640 @2×) | Same dark cover, for the README `<picture>` in dark mode |
-| `banner-light.png` | 2560×1280 | Light variant: light ground, same layout, crops taken in light mode |
-| `demo.gif` | 800 px wide, ≤10 s, ≤3 MB | Real recording at the top of the README (GitHub plays a GIF inline; a repo MP4 does not) |
-| `demo.mp4` | same clip, H.264 | For social posts |
-| `screenshot.png` | 1400×945 | A full screen of the package, further down the README |
-| `icon.svg`, `icon.png` | 512×512 | Unchanged; used as the brand mark on the cover |
-| `src/` | | Everything needed to rebuild the above (below) |
+| `hero.png` (+ `hero-dark.png` only if the concept needs it) | 2560×1280, or a wider strip | README top. Prefer one image on its own opaque ground that works in both GitHub themes; a light paper cover in dark mode is fine and stands out. |
+| `social-preview.png` | 1280×640, < 1 MB | The same concept recomposed for the card (not a crop of the hero). Must read at 400×200. |
+| `icon.svg`, `icon.png` | 512×512 | The concept reduced to one mark. Works at 32 px on light and dark. No stock shapes (shield, check, sparkle, bolt, rocket, gear), no gradient tile. |
+| `demo.gif` (+ `demo.mp4`) | 800 px wide, ≤ 10 s, ≤ 2.5 MB | UI packages: Playwright stills or recording. CLI packages and Rust crates: a VHS `.tape` kept in `art/src/demo.tape`. |
+| `screenshot.png` | full real screen | Further down the README. |
+| `src/` | | Everything that rebuilds the above, plus `CONCEPT.md`: job, metaphor, palette, type and licences, the human touch, the one choice only a person would make, the checklist result. |
 
-## The layout (1280×640 canvas, px)
+Old v1 files (`banner-dark.png`, `banner-light.png`) are removed when a package moves to v2.
 
-```
- 64                              560  610           1062      1232
- ┌──────────────────────────────────────────────────────────────┐ 0
- │ [icon 36] Laravel  SQL Dashboard  ┌─ code card ──────────┐   │ 52-60
- │                                   │ ● ● ●  Query name    │   │
- │ SQL in.          (accent)         │ SELECT … real code   │   │
- │ Charts out.      (ink)            └──●───────────────────┘   │
- │                                      │  ┌─ result crop ────┐ │ 250
- │ One sentence, ≤ 30ch per line,       └──┤ real screenshot  │ │
- │ muted, 21px.                         │  │ (chart / table)  │ │
- │                                      │  └──────────────────┘ │
- │ (•chip) (•chip) (•chip)              └──┤ 2nd real crop    │ │ 524
- └──────────────────────────────────────────────────────────────┘ 640
-```
+## Techniques (all code-made; no AI image generation)
 
-- **Ground:** `#0A0F1C` with a 24 px dot grid (`#18233A`, 1.2 px dots). Light: `#F7F9FC`, dots `#E3E9F2`.
-- **Left column** (x 64, width 500, top/bottom 60):
-  - brand line: the package icon at 36 px, "Laravel" in ink, the product name in the accent, Geist 22/650;
-  - headline: 2–4 words over two lines, Geist 92 px / 760, line-height .98, tracking -0.045em. Line 1 in the
-    accent, line 2 in ink. It states the promise (input → output), never the package name;
-  - one sentence, Geist 21 px, muted (`#A3B1C6` / `#475569`), max 30ch;
-  - at most 3 chips pinned to the bottom: 40 px pills, 15.5 px / 550, a 7 px accent dot. The chip row must
-    end before x 600.
-- **Right column** (x 610–1232):
-  - **code card** (x 610, y 52, width ≈450): always dark (`#0F1729`, head `#131D33`, border `#22304D`) in both
-    themes, three neutral dots and the real file/query name in Geist Mono 13. Code in Geist Mono 16/1.62,
-    4–6 lines, ≤ 48 characters a line. Highlight only keywords (accent) and the package's own syntax
-    (here `{variables}`: `#D1FAE5` on solid `#0F3B2E`). No rainbow theme;
-  - **result** (x 664, y 250, width 568): the real crop at **1:1** (capture the page at a viewport where the
-    element is ~568 px wide, at deviceScaleFactor 2), so the tick labels and numbers stay their real size;
-  - optional **second result** (x 664, y 524, width 568, height ≤ 84): another real state (an alert, a
-    finding). Crop it in a frame with `overflow: hidden` when it is taller;
-  - **wires**: a 2 px accent line with a 5 px dot leaving the code card's bottom edge at x 640, running down
-    and turning into each result with a 12 px radius. They say "this code produces this".
-- Card shadow `0 24px 48px -12px rgba(0,0,0,.55)` (light: `0 24px 48px -16px rgba(15,23,42,.22)`); radius 14
-  (code card), 12 (crops).
+- **Flat SVG drawn by hand in code**: few shapes, 2–3 colours, a deliberate imperfection (stroke width
+  variation, slight rotation, overlaps). Draw it; don't assemble icons.
+- **rough.js** (MIT) for hand-drawn marks; always set `seed` so renders are reproducible, `roughness` 0.8–1.6.
+- **Real output annotated**: real code, real numbers and real lines, marked up with rough.js circles, arrows,
+  underlines and a handwriting face for notes. No cards with soft shadows around them.
+- **Print texture in code**: paper grain (SVG `feTurbulence`, neutral grey, never warm), halftone or dither,
+  riso misregistration (offset one colour layer 2–4 px). Overprints: blue or black over orange or yellow makes
+  brown; avoid those pairs.
+- **Data as type**, **generated charts from real data** (styled as the concept: plotter pen, chalk, print),
+  **pixel/ASCII** marks, **VHS** tapes for terminals, an optional **photograph of something real**.
 
-## Colour
+## Vetted typefaces (free; licence checked on Fontsource or Google Fonts before first use)
 
-- **One solid accent per package**, taken from the package's own UI. sql-dashboard: `#34D399` on dark,
-  `#059669` on light (both from its `layout.blade.php`).
-- No brown, tan, maroon or muted dark orange/red anywhere. No translucent warm fills on dark. Real crops
-  keep the package's own colours (a red "FAILING" badge text is fine; it is solid text, not a fill).
-- Check before committing: the brown scan below returns 0 for all three PNGs.
+**Banned as display faces:** Geist, Inter, Inter Tight, Space Grotesk, Instrument Serif, Roboto, system UI
+fonts. Never reuse the previous package's display face.
 
-## Type
+| Role | Faces |
+|---|---|
+| Grotesk / neo-grotesk display | Bricolage Grotesque, Schibsted Grotesk, Familjen Grotesk, Hanken Grotesk, Archivo / Archivo Black, Chivo, Mona Sans, Hubot Sans |
+| Condensed / poster | Big Shoulders Display, Bebas Neue, Oswald, Antonio, Barlow Condensed, Saira Extra Condensed |
+| Characterful / wide | Syne, Unbounded, Dela Gothic One, Rubik Mono One, Bagel Fat One, Caprasimo |
+| Serif / editorial | Fraunces, Young Serif, Gloock, DM Serif Display, Newsreader, Literata, Libre Caslon Display |
+| Monospace (real code only) | IBM Plex Mono, JetBrains Mono, Martian Mono, Commit Mono, Monaspace, Chivo Mono, Courier Prime, Victor Mono |
+| Pixel / terminal | Departure Mono, Silkscreen, Pixelify Sans, VT323, Press Start 2P |
+| Handwriting (notes only, never real data) | Caveat, Kalam, Gochi Hand, Excalidraw's Virgil/Excalifont |
 
-Geist and Geist Mono (OFL-1.1), self-hosted from `@fontsource-variable/geist` and
-`@fontsource-variable/geist-mono` (`npm pack`, take `files/*-latin-wght-normal.woff2`). Never a system font.
+One display face + one mono (for real code) + optionally one hand face. Self-host from Fontsource
+(`npm pack @fontsource/<face>`, take the latin `.woff2` files) and note the licence in `CONCEPT.md`.
 
-## Copy rules
+## Vetted palettes (2–3 colours, solid fills only, brown-safe)
 
-- Headline: the promise as input → output, 2–4 words, two short sentences (sql-dashboard: "SQL in. Charts out.").
-  Candidates for the next ones: mysql-advisor "Slow query. Exact fix.", first-party-analytics "Your traffic. Your database."
-- The code on the cover must appear, character for character, in the README's top section. If the README's
-  best example draws a weak result (sql-dashboard's orders+revenue query drew a flat orders line), write a
-  shorter real example into the README top and use that.
-- Chips: facts a buyer filters on (safety, alerts, supported databases), ≤ 3, short enough to fit.
+Pick one per package and don't reuse any of the last three ledger rows.
 
-## The demo GIF
+| Name | Colours | Mood |
+|---|---|---|
+| Graph paper | `#EEF4EF` paper, `#C9DFCF` grid, `#1F3FD1` pen blue, `#E5243B` red pen (lines only) | technical drawing |
+| Proof sheet | `#F7F7F4` paper, `#161616` ink, `#E8173C` correction red (strokes and text only) | marked-up printout |
+| Cobalt + lemon | `#0038FF`, `#F5F05A`, `#FFFFFF` | Swiss poster |
+| Blueprint | `#1D3A8A` ground, `#EAF0FF` lines, `#FFE14D` highlight | engineering |
+| Chalkboard | `#1E2B24` slate green, `#F1F4EE` chalk, `#8FE3C9` mint | teaching/diagram |
+| Riso pink + teal | `#FF48B0`, `#00838A`, white paper (overprint = dark violet, never brown) | print, playful |
+| Signal | `#101418` ink, `#ECEFF3` ground, `#00C27A` signal green | instrument panel |
+| Lime on ink | `#151A1E`, `#C8F169`, `#FFFFFF` | terminal, high contrast, flat (no glow) |
+| Ice | `#E6F1F8`, `#0B4F6C`, `#FF3864` | cold data, one hot mark |
+| Newsprint | `#E9EBEE`, `#121212`, one spot colour per package (not amber/orange) | editorial |
 
-- 9–10 s, 1000×620 viewport, dark mode, recorded by Playwright's `recordVideo` against the demo app.
-- Shows the promise happening: type the code → run → the result appears; then one second action
-  (change a variable and rerun, or the alert firing).
-- Encode: `ffmpeg -i in.webm -vf "fps=12,scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" demo.gif`
-  and `ffmpeg -i in.webm -c:v libx264 -pix_fmt yuv420p -crf 23 -preset slow -movflags +faststart -an demo.mp4`.
-- In the README: banner `<picture>`, the H1, two lines and the code block, then the GIF, then the rest.
+Real UI crops keep the package's own colours. Every palette still goes through the brown scan.
 
-## Rebuilding (sql-dashboard; copy and adapt per package)
+## The maker's mark (the only thing that repeats)
 
-`src/` holds:
+One small mono stamp, same place, same size, on every hero and social preview: bottom-right, 1 line,
+`amjadiqbal / laravel — No. NN` (NN = the package's catalogue number in the ledger). Set in the package's own
+mono face at about 2% of the image height, in the palette's ink. Nothing else is shared: not the layout, the
+face, the palette or the icon shape.
 
-- `cover.html`: the cover; `?theme=dark|light`. Crops are read from `shots/<theme>/`.
-- `render.mjs`: serves `art/` over http, waits for fonts and images (fails on a broken image), writes the three PNGs.
-- `capture/seed-shop.php`, `capture/seed-dash.php`: the demo data (a read-only SQLite shop: 60 days of
-  orders, 3 failed jobs) and the saved queries, dashboard and check.
-- `capture/crops.mjs` (element crops; `VW=600` sets the viewport width), `capture/demo.mjs` (the recording),
-  `capture/dashboard.mjs` (screenshot.png).
+## The avoid list ("looks AI"; each cover hits at most 1, 0 is the target)
 
-Steps:
+- **Type:** Geist, Inter, Inter Tight, Space Grotesk, Instrument Serif, Roboto or system UI as the display face;
+  a serif-italic accent word inside a sans headline; a two-tone headline or gradient text; the "Short. Punchy."
+  two-full-stop cadence or copy that fits any product; monospace for non-code text; all-caps micro-labels
+  everywhere.
+- **Colour and light:** purple, indigo or violet-to-blue gradients; cyan-on-dark; neon on near-black;
+  unmodified Tailwind `-400`/`-500` swatches as the brand colour; glows, coloured shadows, radial blobs,
+  aurora or grainy mesh gradients; glassmorphism; dark by default with grey body text; any brown or translucent
+  warm fill.
+- **Layout and shapes:** text left / card right / chips at the bottom; traffic-light dots on a window; pills with
+  coloured dots, badges above the title, a row of three of anything; coloured left/top borders on cards, cards in
+  cards, 12–16 px radius with a soft 40 px shadow on everything; a dot grid or faint line grid "for texture"
+  (a grid that is the concept's own paper, such as graph paper on a chart recorder, is not decoration);
+  perfect centring and symmetry; decorative sparklines or fake UI bars.
+- **Imagery:** isometric 3D, floating cubes, low-poly, orbs; stock icon shapes (shield-check, sparkles, bolt,
+  rocket, gear); any AI-generated image; an icon that would still make sense on another package.
+
+## Review checklist (all must pass)
+
+- [ ] **Swap test:** put another package's name on it. If it still works, the concept is too generic. Redo.
+- [ ] **Avoid-list count:** 0 target, 1 limit. Name the **one choice only a person with an opinion would make**
+      in `CONCEPT.md`; if you can't name it, it fails.
+- [ ] **Ledger diff:** differs from each of the last three rows on ≥ 3 of 5 axes.
+- [ ] **Truth:** every code line from the README, every number and line from the running package; demo data
+      labelled.
+- [ ] **Thumbnail:** the social preview reads at 400×200; the icon at 32 px on light and dark.
+- [ ] **No AI images**, no stock icon shapes, no copied art, logo or mascot.
+- [ ] **Brown scan** = 0 fills on every PNG and on GIF frame samples.
+- [ ] **Type:** no banned display face; licences noted.
+- [ ] **One human touch** present.
+- [ ] Amjad has seen it (via the coordinator) before it is committed or uploaded.
+- [ ] Social preview uploaded; `usesCustomOpenGraphImage` true; served image byte-identical.
+
+## Rebuilding sql-dashboard's art (No. 01, "the chart recorder")
+
+`art/src/` holds `CONCEPT.md`, `hero.html` (renders `hero.png` and `social-preview.png` with `?view=hero|card`),
+`icon.svg` source notes, `render.mjs`, the fonts, `vendor/rough.js`, `data/` (the real series exported from the
+package) and `capture/`:
 
 1. Scratch app: `ci-serial.sh composer create-project laravel/laravel <app>`; install the package from
-   `git archive HEAD` through a non-symlinked path repo; a unique `SESSION_COOKIE`; `MAIL_MAILER=log`.
-   Add a read-only `dashboard` SQLite connection, `php <capture>/seed-shop.php database/shop.sqlite`,
-   `php artisan migrate`, `php artisan tinker --execute="require '<capture>/seed-dash.php';"`,
-   `php artisan sql-dashboard:run-checks --force` (so the check shows FAILING).
-   The capture scripts sign in through a scratch-only route:
-   `Route::get('/dev-login', fn () => tap(redirect('/sql-dashboard'), fn () => Auth::login(User::firstOrCreate(['email' => 'analyst@shop.test'], ['name' => 'Sara (analyst)', 'password' => bcrypt(Str::random(32))]))));`
-   Never ship that route.
-2. Serve it (preview_start entry), then with `PLAYWRIGHT_CORE=<path to playwright-core>` and `APP_URL`:
-   `VW=600 node crops.mjs ../shots/dark dark`, `VW=600 node crops.mjs ../shots/light light`,
-   `node demo.mjs <tmp>` (then the ffmpeg lines above), `node dashboard.mjs ../../screenshot.png`.
-3. `node art/src/render.mjs` from the repo root.
-4. Look at all three PNGs at full size and at 400×200 (the GitHub card size); everything on the right must
-   still read as "code → chart" there.
-5. Brown scan (expects 0 for each file):
-   `ffmpeg -i X.png -vf scale=iw/2:-1 -f rawvideo -pix_fmt rgb24 X.rgb` then count pixels with hue 0–45°,
-   saturation > .3, value .15–.7.
-6. Upload `social-preview.png` in GitHub Settings via Claude in Chrome; check
-   `gh api graphql -f query='{repository(owner:"amjadiqbal",name:"<repo>"){usesCustomOpenGraphImage}}'` is true.
-7. Stop the server and delete the scratch app.
-
-## Rules learned in the pilot and the first rollout (accepted by the coordinator, 2026-12-02)
-
-1. **The lead example must draw a good result.** If the README's first example produces a weak picture (here:
-   orders and revenue on one axis drew a flat orders line), add a short, real example at the top of the README
-   that draws a clear one, and put exactly that on the cover.
-2. **Crops at 1:1.** Capture with the viewport set so the element is about 568 px wide (`VW=600`) at
-   deviceScaleFactor 2, and show it at 568 px. Shrinking a wide capture makes labels unreadable.
-3. **Short chips.** Three chips must end before x 600; prefer 1–3 words each.
-4. **Advisors need a real database with real problems.** Use native Homebrew servers (MySQL, PostgreSQL,
-   Redis) on a non-default port, data directory in the scratchpad, socket path under `/tmp` (MySQL refuses
-   socket paths over 103 characters), stopped by PID. Build the problems on purpose (a `foreignId` without
-   `->constrained()`, a duplicate index, a table without a primary key) and generate the traffic the checks
-   read (an N+1 loop, scans without an index), so every finding on the cover is one the package really found.
-5. **The demo follows the real happy path.** Fill required fields first (a browser "Name required" bubble
-   stopped the first take), click real controls, and show a change the viewer can see without reading: a
-   chart redrawing, a count going from 5 to 4, a card disappearing. Keep everything on one screen (a taller
-   viewport, e.g. 1000×760) rather than scrolling.
-6. **Keep the GIF under ~2.5 MB:** 800 px wide, 12 fps, a 96-colour palette.
-7. **Brown scan:** count only fills. Anti-aliased edges of solid yellow or amber text and 1–4 px borders on a
-   dark ground show up as a few hundred "brown-ish" pixels; that is solid text and lines, which the rule
-   allows. Map the pixels (write a mask image) before deciding; a block of them is a fill and must go.
-8. **Font:** Geist and Geist Mono for every cover, for now (coordinator, 2026-12-02).
-
-9. **On a busy machine, build the demo from screenshots, not a screen recording.** At load averages around 70,
-   Playwright's `recordVideo` dropped the frames that mattered (first-party-analytics, 2026-12-04). Take real
-   screenshots at each step (`page.screenshot`), plus 12–16 frames for any scroll, and assemble them with the ffmpeg
-   concat demuxer at fixed durations (see first-party-analytics `art/src/capture/demo.mjs` and `demo.sh`). The
-   demuxer plays the repeated last entry again, so list the final hold at half its length.
-10. **Keep every capture script in the repo** (`art/src/capture/`), not in a scratchpad: a session restart wiped
-    one mid-task. With fixed seeds the same dataset comes back exactly.
-11. **One result is enough** when the real result is tall (a payout ledger with its button). Don't shrink it to fit a
-    second frame. Sample figures get a small "DEMO DATA" tag above the frame (Geist Mono 12, muted), and the
-    README alt text says demo data too.
-
-### The advisor variant (mysql-advisor, redis-advisor)
-
-- Code card: the two README commands (`composer require …`, `php artisan <pkg>:report`) titled `terminal`,
-  the command in the accent.
-- Result: the worst real finding cropped from the dashboard down to its first fix block (`clip` to the
-  `.fix` element's bottom + 9 px, so the next block's button doesn't show), and a second finding's header
-  (badge and title) in a 78 px frame.
-- Headline: the problem → the fix ("Slow query. / Exact fix.").
-- Demo: the dashboard with the finding → Copy on its fix → the fix applied to the demo database during the
-  recording → "Run checks again" → the finding is gone and the counts change.
-
-## Per-package checklist
-
-- [ ] Promise headline (2–4 words) and one sentence
-- [ ] Code copied from the README top section
-- [ ] Result crops from the package running, at 1:1, dark and light
-- [ ] One accent from the package's own UI; brown scan 0
-- [ ] ≤ 3 chips that fit before x 600
-- [ ] Demo GIF ≤ 10 s at the top of the README
-- [ ] Social preview uploaded and verified
-- [ ] Old template sources (`banner-*.svg`, `social-preview.svg`) removed
+   `git archive HEAD` through a non-symlinked path repo; unique `SESSION_COOKIE`; `MAIL_MAILER=log`; a read-only
+   `dashboard` SQLite connection; `php capture/seed-shop.php database/shop.sqlite`; `php artisan migrate`;
+   `php artisan tinker --execute="require 'capture/seed-dash.php';"`; `php artisan sql-dashboard:run-checks --force`.
+   The scratch-only `/dev-login` route signs in the capture scripts; never ship it.
+2. Serve it; `node capture/export-data.mjs data/` reads the real series from the package's own rendered chart
+   (the `<title>` of every point) and the real check line from the Checks page.
+3. `node render.mjs` from `art/src` writes `hero.png`, `social-preview.png` and `icon.png`.
+4. Review (checklist above), brown scan, thumbnail check; demo stills as before (`capture/demo.mjs`).
